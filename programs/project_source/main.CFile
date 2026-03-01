@@ -1,0 +1,18 @@
+#include <stdint.h>
+#include <stdio.h>
+
+#define LED_ADDR 0x000F0000
+// #define BTN_ADDR 0x000F0004
+
+    uint32_t *leds = (uint32_t *)LED_ADDR;
+
+void _main() {
+    // Turn off all LEDs at the start
+    *leds = 0x00000001;
+
+    while (1) {
+        // Main loop does nothing, waiting for interrupts to handle button presses
+        (*leds)++;
+        for(volatile int i = 0; i < 10; i++); // Simple delay
+    }
+}

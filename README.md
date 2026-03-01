@@ -1,2 +1,2 @@
 # CAN_bus_ESY_lab
-This project corresponds to the course "Embedded Systems Laboratory". The goal was to integrate a CAN bus peripheral to an SOC. The core is not open-source. Therefore only the peripherals developed by us are shared.
+This project corresponds to the course "Embedded Systems Laboratory". The goal was to integrate a CAN bus peripheral to an SOC and synchronize its seven segment displays. The core is not open-source. Therefore only the peripherals developed by us are shared. I couldn't find a way to copy our the code from GitLab without leaking the IP through the commit history, so sadly that is lost. The board used was a Nexys A7-100T.

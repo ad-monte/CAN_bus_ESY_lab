@@ -1,0 +1,73 @@
+
+TOOLCHAIN=/import/public/Linux/riscv/riscv-rv32imc/bin/
+AS=/import/public/Linux/riscv/riscv-rv32imc/bin/riscv32-unknown-elf-as
+LD=/import/public/Linux/riscv/riscv-rv32imc/bin/riscv32-unknown-elf-ld
+OBJCOPY=/import/public/Linux/riscv/riscv-rv32imc/bin/riscv32-unknown-elf-objcopy
+GCC=/import/public/Linux/riscv/riscv-rv32imc/bin/riscv32-unknown-elf-gcc
+
+RM= rm -f
+LINKERSCRIPT=platform.ld
+FORMROM=python3 format_rom.py
+
+# Local toolchain paths
+LOCAL_TOOLCHAIN=../../riscv-rv32imc/bin/
+LOCAL_AS=$(LOCAL_TOOLCHAIN)riscv32-unknown-elf-as
+LOCAL_LD=$(LOCAL_TOOLCHAIN)riscv32-unknown-elf-ld
+LOCAL_GCC=$(LOCAL_TOOLCHAIN)riscv32-unknown-elf-gcc
+LOCAL_OBJCOPY=$(LOCAL_TOOLCHAIN)riscv32-unknown-elf-objcopy
+
+
+SRCS= $(wildcard *.s)
+# OBJS= $(SRCS:.prog=.ram)
+# MAPS= $(SRCS:.prog=.map)
+OBJS= $(SRCS:.s=.o)
+LOBJS= $(SRCS:.s=.elf)
+VTXT= $(SRCS:.s=.txt)
+VROM= $(SRCS:.s=.rom)
+PRJVROM= $(SRCS:project_source/.c=.rom)
+BOOTSRCS= $(wildcard boot/*.s)
+BOOTOBJS= $(BOOTSRCS:.s=.o)
+
+PRJFOLDER=project_source/
+PRJBOOTSRCS= $(wildcard /prj*.s)
+PRJBOOTOBJS= $(BOOTSRCS:.s=.o)
+SRCS_PRJ= $(wildcard $(PRJFOLDER)*.c)
+PRJVROM= $(SRCS:project_source/.c=.rom)
+
+all: $(VROM)
+
+here:
+	$(MAKE) all AS=$(LOCAL_AS) LD=$(LOCAL_LD) OBJCOPY=$(LOCAL_OBJCOPY)
+
+proj: 
+	$(MAKE) proj_target AS=$(LOCAL_AS) LD=$(LOCAL_LD) OBJCOPY=$(LOCAL_OBJCOPY)
+
+proj_target: $(PRJVROM)
+
+maps: $(LOBJS)
+
+boot/%.o: boot/%*.s
+	$(AS) $< -o $@
+	
+%.o: %.s
+	$(AS) $< -o $@
+
+project_source/%.o: project_source/%.c
+	$(GCC) -c $< -o $@
+
+%.elf: %.o $(BOOTOBJS)
+	$(LD) -o $@ -T $(LINKERSCRIPT) $^
+
+project_source/%.elf: project_source/%.o $(BOOTOBJS)
+	$(LD) -o $@ -T $(LINKERSCRIPT) $^
+
+%.txt: %.elf
+	$(OBJCOPY) -O verilog $< $@
+
+%.rom: %.txt
+	$(FORMROM) $< $@
+
+clean:
+	$(RM) $(OBJS) $(LOBJS) $(VTXT) $(VROM)
+
+.PHONY: all
